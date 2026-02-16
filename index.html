@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCTANE Industries</title>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        body {
+            background-color: #131924;
+            color: #333;
+            padding: 0; 
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            max-width: 100%; 
+            margin: 0 auto;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #131924; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333; 
+            border-radius: 5px;
+            border: 2px solid #131924;
+        }
+
+        html.lenis {
+            height: auto;
+        }
+        
+        .lenis.lenis-smooth {
+            scroll-behavior: auto;
+        }
+        
+        html .lenis.lenis-stopped {
+            overflow: hidden;
+        }
+
+        .bc-main-content {
+            position: relative;
+            z-index: 2;
+            background-color: #131924;
+            margin-bottom: 45vh;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+            border-radius: 0 0 30px 30px;
+        }
+
+        .bc-home-wrapper {
+            padding: 15px 25px;
+            height: 100vh; 
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background-color: #f4f4f4; 
+            border-radius: 0 0 30px 30px;
+        }
+
+        @keyframes revealImage {
+            0% { clip-path: inset(100% 0 0 0); filter: grayscale(100%); }
+            100% { clip-path: inset(0 0 0 0); filter: grayscale(0%); }
+        }
+
+        @keyframes fadeUpBlur {
+            0% { opacity: 0; transform: translateY(30px) translateZ(0); filter: blur(10px); }
+            100% { opacity: 1; transform: translateY(0) translateZ(0); filter: blur(0); }
+        }
+
+        @keyframes fadeInUpElastic {
+            0% { opacity: 0; transform: translateY(60px) translateZ(0); }
+            100% { opacity: 1; transform: translateY(0) translateZ(0); }
+        }
+
+        .bc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 10px;
+            margin-bottom: 10px;
+            height: 50px;
+            width: 100%;
+            opacity: 0;
+            animation: fadeUpBlur 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation-delay: 0.1s;
+            position: relative; 
+            z-index: 10;
+        }
+
+        .bc-logo {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .bc-logo img {
+            height: 55px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .bc-nav-list {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        .bc-nav-link {
+            text-decoration: none;
+            color: #131924;
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            position: relative;
+            padding: 5px 0;
+        }
+
+        .bc-nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0; height: 1px;
+            bottom: 0; left: 50%;
+            background-color: #131924;
+            transition: all 0.3s ease;
+        }
+
+        .bc-nav-link:hover::after {
+            width: 100%;
+            left: 0;
+        }
+
+        .bc-btn-header {
+            padding: 8px 18px;
+            background-color: #e0e0e0;
+            border-radius: 20px;
+            text-decoration: none;
+            color: #131924;
+            font-size: 11px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .bc-btn-header:hover {
+            background-color: #131924;
+            color: #fff;
+        }
+
+        .bc-hero-section {
+            position: relative;
+            width: 100%;
+            border-radius: 30px;
+            height: 75vh; 
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 50px;
+            color: white;
+            overflow: hidden; 
+            margin-bottom: 20px;
+            background-color: #2a2a2a;
+            animation: revealImage 1.4s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+        }
+
+        .bc-parallax-bg {
+            position: absolute;
+            top: -25%; 
+            left: -5%;
+            width: 110%;
+            height: 150%; 
+            background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center 30%;
+            z-index: 1;
+            will-change: transform;
+        }
+
+        .bc-hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.6) 100%);
+            z-index: 2;
+        }
+
+        .bc-hero-description {
+            position: absolute;
+            top: 25px;  
+            right: 25px; 
+            text-align: right;
+            font-size: 13px;
+            max-width: 300px;
+            line-height: 1.5;
+            z-index: 4; 
+            opacity: 0;
+            animation: fadeUpBlur 1s ease forwards;
+            animation-delay: 1.2s; 
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            will-change: transform, opacity;
+        }
+
+        .bc-hero-content {
+            position: relative;
+            z-index: 3;
+            max-width: 100%; 
+            padding-right: 20px;
+            will-change: transform, opacity;
+        }
+
+        .bc-hero-title {
+            font-size: 3rem;
+            font-weight: 400;
+            line-height: 1.05;
+            margin-left: -20px;
+            opacity: 0;
+            animation: fadeUpBlur 1s ease forwards;
+            animation-delay: 0.8s;
+        }
+
+        .bc-btn-hero {
+            position: relative;
+            display: inline-block;
+            padding: 12px 30px;
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 14px;
+            border: 1px solid rgba(255,255,255,0.4);
+            z-index: 3;
+            opacity: 0;
+            top: 20px;
+            left: -15px;
+            animation: fadeUpBlur 1s ease forwards;
+            animation-delay: 1s;
+            transition: all 0.3s ease;
+        }
+
+        .bc-btn-hero:hover {
+            background-color: #fff;
+            color: #131924;
+        }
+
+        .bc-stats-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1.2fr 1fr;
+            gap: 20px;
+            flex: 1;
+            width: 100%;
+            will-change: transform;
+        }
+
+        .bc-stat-card {
+            border-radius: 25px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            opacity: 0;
+            animation: fadeInUpElastic 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .bc-stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .bc-stat-card:nth-child(1) { animation-delay: 1.0s; }
+        .bc-stat-card:nth-child(2) { animation-delay: 1.15s; }
+        .bc-stat-card:nth-child(3) { animation-delay: 1.3s; }
+
+        .bc-card-light { background-color: #fff; color: #333; }
+        .bc-card-dark { background-color: #131924; color: #fff; }
+
+        .bc-stat-number { font-size: 3.8rem; font-weight: 300; line-height: 1; }
+        .bc-stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.6; }
+
+        .bc-about-section {
+            width: 100%;
+            height: 100vh;
+            background-color: #f4f4f4;
+            display: flex;
+            position: relative;
+            z-index: 1; 
+            padding-top: 0;
+            margin-bottom: 0;
+            overflow: hidden; 
+            will-change: transform, opacity;
+        }
+
+        .bc-about-content-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            will-change: transform, filter;
+        }
+
+        .bc-about-left {
+            width: 45%;
+            height: 100%;
+            padding: 0 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .bc-vision-statement {
+            font-size: 1.4rem;
+            line-height: 1.3;
+            color: #131924;
+            font-weight: 300;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .bc-reveal-container {
+            position: relative;
+            width: 100%;
+            height: 60vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .bc-reveal-image-wrapper {
+            position: relative;
+            width: 85%; 
+            height: 100%; 
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.1);
+            background-color: #ddd;
+        }
+
+        .bc-vertical-label {
+            position: absolute;
+            right: -125px; 
+            top: 50%;
+            transform: translateY(-50%) rotate(90deg);
+            transform-origin: center center;
+            font-size: 12px;
+            letter-spacing: 20px;
+            color: #131924;
+            opacity: 0.4;
+            white-space: nowrap;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .bc-img-full {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transform: scale(1.1); 
+            transition: transform 0.1s linear;
+        }
+
+        .bc-img-overlay {
+            z-index: 2;
+            transform: translateY(100%) scale(1.1);
+            will-change: transform;
+        }
+
+        .bc-about-right {
+            width: 55%;
+            padding: 50px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .bc-about-images-top {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            align-items: flex-end; 
+            margin-bottom: 10px;
+        }
+
+        .bc-img-column-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px; 
+        }
+
+        .bc-top-label {
+            font-size: 9px;
+            letter-spacing: 6px; 
+            color: #131924;
+            opacity: 0.5;
+            text-transform: uppercase;
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .bc-img-container {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+            height: 435px; 
+            width: 100%; 
+        }
+
+        .bc-about-img-small {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.1);
+        }
+
+        .bc-img-w1 { width: 62%; }
+        .bc-img-w2 { width: 38%; }
+
+        .bc-about-text-block {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .bc-section-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #131924;
+            opacity: 0.5;
+        }
+
+        .bc-text-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .bc-text-p {
+            font-size: 12px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .bc-fade-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .bc-h-scroll-section {
+            width: 100%;
+            height: 100vh;
+            background-color: #131924;
+            color: #fff;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            position: absolute; 
+            top: 0; left: 0;
+            z-index: 5; 
+            clip-path: circle(0% at 50% 100%); 
+            pointer-events: none; 
+        }
+
+        .bc-h-scroll-section.active {
+            pointer-events: all;
+        }
+
+        .bc-h-scroll-container {
+            display: flex;
+            flex-wrap: nowrap;
+            padding: 0 10vw;
+            padding-right: 40vw; 
+            gap: 40px;
+            height: 80%;
+            align-items: center;
+            will-change: transform;
+        }
+
+        .bc-h-intro-card {
+            min-width: 30vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-right: 40px;
+        }
+
+        .bc-h-title {
+            font-size: 4rem;
+            font-weight: 300;
+            line-height: 1;
+            margin-bottom: 20px;
+        }
+
+        .bc-h-subtitle {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.6;
+            margin-bottom: 40px;
+        }
+
+        .bc-service-card {
+            min-width: 400px;
+            width: 25vw;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .bc-service-card:hover {
+            transform: scale(0.98);
+        }
+
+        .bc-card-image-wrap {
+            width: 100%;
+            height: 70%;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .bc-card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .bc-service-card:hover .bc-card-img {
+            transform: scale(1.1);
+        }
+
+        .bc-card-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 25%;
+            padding: 10px 0;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .bc-card-num {
+            font-size: 12px;
+            opacity: 0.5;
+            margin-bottom: 10px;
+        }
+
+        .bc-card-title {
+            font-size: 2rem;
+            font-weight: 400;
+        }
+
+        .bc-card-tags {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.6;
+            margin-top: 5px;
+        }
+
+        .bc-text-fill-section {
+            width: 100%;
+            min-height: 80vh;
+            background-color: #131924; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10vw;
+            position: relative;
+            z-index: 10;
+            margin-top: 0;
+        }
+
+        .bc-text-fill-wrapper {
+            max-width: 1200px;
+            text-align: center;
+        }
+
+        .bc-fill-text {
+            font-size: 4.5rem;
+            line-height: 1.1;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.15); 
+            background: linear-gradient(to right, #fff 50%, rgba(255, 255, 255, 0.15) 50%);
+            background-size: 200% 100%;
+            background-position: 100% 0;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .bc-fill-sub {
+            margin-top: 40px;
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #fff;
+            opacity: 0.5;
+        }
+
+        .bc-scroll-spacer {
+            height: 0;
+            width: 100%;
+        }
+
+        .bc-portfolio-section {
+            width: 100%;
+            min-height: 100vh;
+            background-color: #131924;
+            color: #fff;
+            padding: 100px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+            clip-path: circle(0% at 50% 50%); 
+            will-change: clip-path;
+        }
+
+        .bc-portfolio-inner {
+            width: 100%;
+            height: 100%;
+            transform: scale(1.5); 
+            will-change: transform;
+        }
+
+        .bc-portfolio-header {
+            margin-bottom: 50px;
+            padding-left: 10px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .bc-portfolio-title {
+            font-size: 3rem;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+        
+        .bc-portfolio-subtitle {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.6;
+        }
+
+        .bc-portfolio-grid {
+            display: flex;
+            width: 100%;
+            height: 40vh; 
+            gap: 25px;
+            margin-bottom: 25px; 
+        }
+
+        .bc-port-card {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            clip-path: inset(100% 0 0 0); 
+            transition: flex 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .bc-port-card:hover {
+            flex: 3 !important; 
+        }
+
+        .bc-card-large { flex: 2; }
+        .bc-card-small { flex: 1; }
+
+        .bc-port-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.1); 
+        }
+
+        .bc-port-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 60%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 30px;
+            align-items: flex-start;
+            min-width: 200px; 
+        }
+
+        .bc-port-client {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+            transform: translateY(10px);
+            transition: transform 0.4s ease;
+        }
+
+        .bc-port-details {
+            font-size: 12px;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transform: translateY(10px);
+            transition: transform 0.4s ease 0.1s;
+        }
+
+        .bc-port-card:hover .bc-port-client,
+        .bc-port-card:hover .bc-port-details {
+            transform: translateY(0);
+        }
+
+        .bc-portfolio-grid-bottom {
+            display: flex;
+            flex-direction: column; 
+            width: 100%;
+            height: 35vh; 
+            gap: 10px; 
+        }
+
+        .bc-minimal-card {
+            flex: 1; 
+            width: 100%; 
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: flex 0.8s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.3s ease;
+            background-color: #1a2230; 
+            display: flex;
+            align-items: center; 
+            justify-content: center;
+            clip-path: inset(100% 0 0 0); 
+        }
+
+        .bc-minimal-card:hover {
+            flex: 6; 
+            background-color: #000;
+        }
+
+        .bc-min-bg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 0.6s ease, transform 0.8s ease;
+            z-index: 0;
+            filter: grayscale(30%);
+        }
+
+        .bc-minimal-card:hover .bc-min-bg {
+            opacity: 0.5;
+            transform: scale(1.05);
+        }
+
+        .bc-min-content {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            display: flex;
+            justify-content: space-between; 
+            align-items: center;
+            padding: 0 60px; 
+            transition: transform 0.5s ease;
+        }
+
+        .bc-minimal-card:hover .bc-min-content {
+            transform: scale(1.02);
+        }
+
+        .bc-min-title {
+            font-size: 1.3rem; 
+            font-weight: 400;
+            letter-spacing: 1px;
+            margin: 0;
+        }
+
+        .bc-min-meta {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.6;
+            margin: 0;
+            text-align: right;
+        }
+
+        .bc-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 45vh; 
+            z-index: 1; 
+            background-color: #f4f4f4; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .bc-footer-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            gap: 5px; 
+        }
+
+        .bc-footer-card {
+            border-radius: 20px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .bc-footer-left {
+            flex: 7;
+            background-color: #131924;
+            color: #fff;
+            flex-direction: row; 
+            align-items: center;
+            justify-content: space-between;
+            gap: 30px;
+        }
+
+        .bc-footer-left-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .bc-footer-left-image {
+            width: 450px;
+            height: 120%;
+            flex-shrink: 0;
+        }
+
+        .bc-footer-img-el {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+        .bc-footer-right {
+            flex: 3;
+            background-color: #e0e0e0;
+            color: #131924;
+        }
+
+        .bc-footer-title {
+            font-size: 2rem;
+            font-weight: 300;
+            margin-bottom: 20px;
+        }
+
+        .bc-footer-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 600px;
+        }
+
+        .bc-footer-input, .bc-footer-textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding: 10px 0;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .bc-footer-input:focus, .bc-footer-textarea:focus {
+            border-bottom-color: #fff;
+        }
+
+        .bc-footer-textarea {
+            min-height: 60px;
+            resize: none;
+        }
+
+        .bc-footer-btn {
+            margin-top: 15px;
+            padding: 12px 30px;
+            background-color: #fff;
+            color: #131924;
+            border: none;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            align-self: flex-start;
+            transition: all 0.3s ease;
+        }
+
+        .bc-footer-btn:hover {
+            background-color: #ddd;
+        }
+
+        .bc-socials-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .bc-social-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #131924;
+            font-size: 13px;
+            font-weight: 600;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+
+        .bc-social-link:hover {
+            opacity: 1;
+        }
+
+        .bc-social-icon {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        @media (max-width: 900px) {
+            .bc-home-wrapper { height: auto; padding: 15px; padding-bottom: 40px; }
+            .bc-logo img { height: 28px; }
+            
+            .bc-hero-section { 
+                height: auto; min-height: 60vh; border-radius: 20px; 
+                justify-content: flex-end; align-items: flex-start; 
+                padding: 20px; display: flex; flex-direction: column;
+            }
+            .bc-hero-description { 
+                position: absolute; top: 20px; right: 20px; left: auto; 
+                text-align: right; width: 60%; font-size: 11px; margin-bottom: 0;
+            }
+            .bc-hero-content { 
+                display: flex; flex-direction: column; align-items: flex-start; 
+                justify-content: flex-end; text-align: left; padding-right: 0; 
+                width: 100%; margin-top: auto;
+            }
+            .bc-hero-title { font-size: 2rem; margin-left: 0; text-align: left; width: 90%; }
+            .bc-btn-hero { margin-top: 0px; left: 0; padding: 10px 24px; font-size: 12px; margin-bottom: 20px; }
+            
+            .bc-stats-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+            .bc-stat-card { 
+                height: auto; min-height: 0; aspect-ratio: 1 / 1; 
+                border-radius: 15px; padding: 8px; justify-content: center; 
+                align-items: center; display: flex; flex-direction: column; gap: 5px;
+            }
+            .bc-stat-card > div:first-child { font-size: 8px !important; margin-bottom: 0 !important; width: 100%; text-align: center; }
+            .bc-stat-card > div:last-child { display: flex; flex-direction: column; align-items: center; margin-bottom: 0 !important; margin-top: 0 !important; width: 100%; }
+            .bc-stat-card > div:last-child > div[style*="display:flex"] { justify-content: center !important; }
+            .bc-stat-number { font-size: 1.5rem; margin-left: 0 !important; line-height: 1.1; }
+            .bc-stat-label { font-size: 6px; text-align: center; margin-top: 2px; opacity: 0.7; line-height: 1.1; word-wrap: break-word; width: 100%; }
+            
+            .bc-nav-list { display: none; }
+            .bc-header { padding: 5px 0; }
+            
+            .bc-about-section { flex-direction: column; height: auto; padding: 40px 0; gap: 20px; overflow: visible; display: block; }
+            .bc-about-content-wrapper { flex-direction: column; height: auto; display: block; }
+            .bc-about-left { width: 100%; height: auto; padding: 0 20px; order: 1; gap: 30px; position: relative; }
+            .bc-about-right { width: 100%; height: auto; padding: 0 20px; order: 2; gap: 40px; min-height: 0; }
+            .bc-vision-statement { font-size: 1.6rem; padding-bottom: 20px; text-align: center; border-bottom: none; position: relative; }
+            .bc-vision-statement::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 50px; height: 2px; background: #131924; }
+            .bc-reveal-container { height: 300px; margin-top: 10px; }
+            .bc-reveal-image-wrapper { width: 100%; height: 100%; border-radius: 30px; }
+            .bc-vertical-label { display: none; }
+            .bc-about-images-top { flex-direction: column; gap: 30px; }
+            .bc-img-column-wrapper { width: 100%; }
+            .bc-img-w1, .bc-img-w2 { width: 100%; }
+            .bc-img-container { height: 250px; }
+            .bc-text-columns { grid-template-columns: 1fr; gap: 20px; }
+            .bc-text-p { font-size: 14px; text-align: center; }
+            .bc-section-label { text-align: center; display: block; margin-bottom: 10px; }
+
+            .bc-h-scroll-section {
+                height: auto;
+                overflow-x: auto;
+                display: block;
+                padding: 40px 20px;
+                position: relative;
+                top: auto; left: auto;
+                clip-path: none;
+                z-index: 5;
+            }
+            
+            .bc-h-scroll-container {
+                flex-direction: column;
+                height: auto;
+                padding: 0;
+                gap: 40px;
+                transform: none !important; 
+                width: 100%;
+            }
+
+            .bc-h-intro-card {
+                width: 100%;
+                padding-right: 0;
+                margin-bottom: 20px;
+            }
+
+            .bc-service-card {
+                min-width: 0;
+                width: 100%;
+                height: 400px;
+            }
+
+            .bc-h-title { font-size: 2.5rem; }
+
+            .bc-fill-text { font-size: 2rem; }
+            .bc-text-fill-section { margin-top: 0; }
+            .bc-scroll-spacer { display: none; }
+
+            .bc-portfolio-section { padding: 50px 20px; height: auto; min-height: 0; clip-path: none; }
+            .bc-portfolio-inner { transform: none; }
+            .bc-portfolio-grid { flex-direction: column; height: auto; gap: 20px; margin-bottom: 40px; }
+            .bc-port-card { height: 400px; width: 100%; flex: auto; clip-path: inset(0 0 0 0); }
+            .bc-portfolio-title { font-size: 2rem; }
+            
+            .bc-portfolio-grid-bottom { height: auto; gap: 15px; }
+            .bc-minimal-card { height: 120px; flex: none; clip-path: inset(0 0 0 0); }
+            .bc-minimal-card:hover { flex: none; height: 300px; transition: height 0.5s ease; }
+            .bc-min-content { padding: 0 20px; flex-direction: column; align-items: flex-start; gap: 5px; }
+            .bc-min-title { font-size: 1.5rem; }
+            .bc-min-meta { text-align: left; }
+
+            .bc-main-content { margin-bottom: 0; } 
+            .bc-footer { position: relative; height: auto; z-index: 2; padding: 20px 10px; }
+            .bc-footer-container { flex-direction: column; gap: 10px; }
+            .bc-footer-left { flex-direction: column; padding: 30px; }
+            .bc-footer-right { padding: 30px; }
+            .bc-footer-left-image { display: none; } 
+        }
+
+        @media (max-width: 480px) {
+            .bc-vision-statement { font-size: 1.5rem; }
+            .bc-img-container { height: 220px; }
+            .bc-hero-title { font-size: 1.8rem; }
+            .bc-hero-description { font-size: 10px; width: 60%; }
+            .bc-logo img { height: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bc-main-content">
+        <div class="bc-home-wrapper">
+            <header class="bc-header">
+                <div class="bc-logo">
+                    <img src="img/octane-logo.png" alt="OCTANE Industries">
+                </div>
+                <nav>
+                    <ul class="bc-nav-list">
+                        <li><a href="#" class="bc-nav-link">About</a></li>
+                        <li><a href="#" class="bc-nav-link">Services</a></li>
+                        <li><a href="#" class="bc-nav-link">Portfolio</a></li>
+                        <li><a href="#" class="bc-nav-link">Contacts</a></li>
+                    </ul>
+                </nav>
+                <a href="#" class="bc-btn-header">BOOK A CALL</a>
+            </header>
+
+            <main class="bc-hero-section">
+                <div class="bc-parallax-bg"></div>
+                <p class="bc-hero-description">OCTANE is a East European-based international construction services company and is a leading builder in diverse market segments.</p>
+                <div class="bc-hero-content">
+                    <h1 class="bc-hero-title">The best way to predict<br>the future is to invent it</h1>
+                    <a href="#" class="bc-btn-hero">Learn More ↗</a>
+                </div>
+            </main>
+
+            <div class="bc-stats-grid">
+                <div class="bc-stat-card bc-card-light">
+                    <span style="font-size: 10px; font-weight: 700; letter-spacing: 1px; opacity: 0.5;">TEAM</span>
+                    <div>
+                        <div style="display:flex; align-items:baseline;">
+                            <div class="bc-stat-number count" data-target="5.7">0</div>
+                            <div class="bc-stat-number" style="font-size: 1.2em; margin-left: 2px;">K</div>
+                        </div>
+                        <div class="bc-stat-label">Employees</div>
+                    </div>
+                </div>
+                <div class="bc-stat-card bc-card-light">
+                    <div style="font-size: 10px; font-weight: 700; letter-spacing: 1px; opacity: 0.5;">RATING</div>
+                    <div>
+                        <div class="bc-stat-number">4.95</div>
+                        <div class="bc-stat-label">Client Reviews</div>
+                    </div>
+                </div>
+                <div class="bc-stat-card bc-card-dark">
+                    <div style="font-size: 10px; font-weight: 700; letter-spacing: 1px; opacity: 0.5;">PROJECTS</div>
+                    <div>
+                        <div class="bc-stat-number count" data-target="2019">0</div>
+                        <div class="bc-stat-label" style="opacity: 0.6;">Succesfully Delivered</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="bc-about-section" id="about-trigger">
+            <div class="bc-about-content-wrapper">
+                <div class="bc-about-left">
+                    <div class="bc-vision-statement bc-fade-scroll">
+                        "Our vision is to be the highest value provider of global construction services and technical expertise."
+                    </div>
+
+                    <div class="bc-reveal-container bc-fade-scroll">
+                        <div class="bc-reveal-image-wrapper">
+                            <img src="img/exterior1.jpg" class="bc-img-full" alt="Architecture Exterior">
+                            <img src="img/exterior2.jpg" class="bc-img-full bc-img-overlay" alt="Interior Luxury">
+                        </div>
+                        <div class="bc-vertical-label">EXTERIOR DESIGN</div>
+                    </div>
+                </div>
+
+                <div class="bc-about-right">
+                    <div class="bc-about-images-top">
+                        <div class="bc-img-column-wrapper bc-img-w1 bc-fade-scroll">
+                            <div class="bc-top-label">INTERIOR DESIGN</div>
+                            <div class="bc-img-container">
+                                <img src="img/interior.jpg" class="bc-about-img-small" alt="Modern Living">
+                            </div>
+                        </div>
+
+                        <div class="bc-img-column-wrapper bc-img-w2 bc-fade-scroll">
+                            <div class="bc-top-label">PROJECT MANAGEMENT</div>
+                            <div class="bc-img-container">
+                                <img src="img/project.jpg" class="bc-about-img-small" alt="Pool Area">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bc-about-text-block bc-fade-scroll">
+                        <div class="bc-section-label">ABOUT US</div>
+                        <div class="bc-text-columns">
+                            <p class="bc-text-p">
+                                We provide comprehensive construction management services that ensure premium quality and timeless design. Our approach integrates architectural innovation with sustainable luxury living.
+                            </p>
+                            <p class="bc-text-p">
+                                From initial concept to final completion, OCTANE Industries delivers exceptional value through rigorous oversight and a dedication to world-class craftsmanship.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="bc-h-scroll-section" id="services-trigger">
+                <div class="bc-h-scroll-container">
+                    <div class="bc-h-intro-card">
+                        <div class="bc-h-subtitle">Capabilities & Expertise</div>
+                        <div class="bc-h-title">What We Do</div>
+                        <p style="font-size: 14px; opacity: 0.7; max-width: 300px; line-height: 1.6;">
+                            From complex urban planning to bespoke interior details, our multidisciplinary team brings a holistic approach to every project.
+                        </p>
+                    </div>
+
+                    <div class="bc-service-card">
+                        <div class="bc-card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1640538148561-d16e6ac8b6cf?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="bc-card-img" alt="Urban Design">
+                        </div>
+                        <div class="bc-card-content">
+                            <div class="bc-card-num">01</div>
+                            <div>
+                                <div class="bc-card-title">Urban Design</div>
+                                <div class="bc-card-tags">Master Planning</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bc-service-card">
+                        <div class="bc-card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=80" class="bc-card-img" alt="Interiors">
+                        </div>
+                        <div class="bc-card-content">
+                            <div class="bc-card-num">02</div>
+                            <div>
+                                <div class="bc-card-title">Interiors</div>
+                                <div class="bc-card-tags">Resedential / Commercial</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bc-service-card">
+                        <div class="bc-card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=800&q=80" class="bc-card-img" alt="Architecture">
+                        </div>
+                        <div class="bc-card-content">
+                            <div class="bc-card-num">03</div>
+                            <div>
+                                <div class="bc-card-title">Architecture</div>
+                                <div class="bc-card-tags">Concept & Execution</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bc-service-card">
+                        <div class="bc-card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1600697395780-1cf7ab1fef5b?q=80&w=764&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="bc-card-img" alt="Arts Team">
+                        </div>
+                        <div class="bc-card-content">
+                            <div class="bc-card-num">04</div>
+                            <div>
+                                <div class="bc-card-title">Arts Team</div>
+                                <div class="bc-card-tags">Curation</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bc-service-card">
+                        <div class="bc-card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1626785774573-4b799315345d?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="bc-card-img" alt="Graphics">
+                        </div>
+                        <div class="bc-card-content">
+                            <div class="bc-card-num">05</div>
+                            <div>
+                                <div class="bc-card-title">Graphics</div>
+                                <div class="bc-card-tags">Branding</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bc-service-card">
+                        <div class="bc-card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1664153673317-b6e0a972b510?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="bc-card-img" alt="3D">
+                        </div>
+                        <div class="bc-card-content">
+                            <div class="bc-card-num">06</div>
+                            <div>
+                                <div class="bc-card-title">3D Rendering</div>
+                                <div class="bc-card-tags">Visualization</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bc-service-card">
+                        <div class="bc-card-image-wrap">
+                            <img src="https://images.unsplash.com/photo-1680878316621-1a7256aa8113?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="bc-card-img" alt="Landscape">
+                        </div>
+                        <div class="bc-card-content">
+                            <div class="bc-card-num">07</div>
+                            <div>
+                                <div class="bc-card-title">Project Managment</div>
+                                <div class="bc-card-tags">Proffesional</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </section>
+
+        <div class="bc-scroll-spacer"></div>
+
+        <section class="bc-text-fill-section" id="text-reveal-trigger">
+            <div class="bc-text-fill-wrapper">
+                <h2 class="bc-fill-text">
+                    Architecture is not just about building walls, but about creating spaces that inspire, connect, and endure through generations.
+                </h2>
+                <div class="bc-fill-sub">Luxury Living Redefined</div>
+            </div>
+        </section>
+
+        <section class="bc-portfolio-section">
+            <div class="bc-portfolio-inner">
+                <div class="bc-portfolio-header">
+                    <h2 class="bc-portfolio-title">Selected Works</h2>
+                    <p class="bc-portfolio-subtitle">Excellence in every detail</p>
+                </div>
+                
+                <div class="bc-portfolio-grid">
+                    <div class="bc-port-card bc-card-large">
+                        <img src="https://images.unsplash.com/photo-1577495508048-b635879837f1?q=80&w=2574&auto=format&fit=crop" class="bc-port-img" alt="Skyscraper">
+                        <div class="bc-port-overlay">
+                            <h3 class="bc-port-client">NEXUS TOWER</h3>
+                            <p class="bc-port-details">50,000 SQM • DUBAI</p>
+                        </div>
+                    </div>
+
+                    <div class="bc-port-card bc-card-small">
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2670&auto=format&fit=crop" class="bc-port-img" alt="Modern House">
+                        <div class="bc-port-overlay">
+                            <h3 class="bc-port-client">VILLA AURELIA</h3>
+                            <p class="bc-port-details">1,200 SQM • MILAN</p>
+                        </div>
+                    </div>
+
+                    <div class="bc-port-card bc-card-small">
+                        <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=2653&auto=format&fit=crop" class="bc-port-img" alt="Interior">
+                        <div class="bc-port-overlay">
+                            <h3 class="bc-port-client">THE LOFT</h3>
+                            <p class="bc-port-details">850 SQM • NEW YORK</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bc-portfolio-grid-bottom">
+                    <div class="bc-minimal-card">
+                        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2301&auto=format&fit=crop" class="bc-min-bg" alt="Bg">
+                        <div class="bc-min-content">
+                            <h3 class="bc-min-title">Corporate HQ</h3>
+                            <p class="bc-min-meta">Berlin / Commercial</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bc-minimal-card">
+                        <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=2670&auto=format&fit=crop" class="bc-min-bg" alt="Bg">
+                        <div class="bc-min-content">
+                            <h3 class="bc-min-title">Azure Resort</h3>
+                            <p class="bc-min-meta">Maldives / Hospitality</p>
+                        </div>
+                    </div>
+
+                    <div class="bc-minimal-card">
+                        <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=2574&auto=format&fit=crop" class="bc-min-bg" alt="Bg">
+                        <div class="bc-min-content">
+                            <h3 class="bc-min-title">Obsidian Private</h3>
+                            <p class="bc-min-meta">London / Residential</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <div style="height: 50px;"></div>
+    </div> 
+
+    <footer class="bc-footer">
+        <div class="bc-footer-container">
+            <div class="bc-footer-card bc-footer-left">
+                <div class="bc-footer-left-content">
+                    <h2 class="bc-footer-title">Let's work together</h2>
+                    <form class="bc-footer-form">
+                        <input type="email" placeholder="Your Email" class="bc-footer-input" required>
+                        <textarea placeholder="Tell us about your project" class="bc-footer-textarea" required></textarea>
+                        <button type="submit" class="bc-footer-btn">SEND REQUEST</button>
+                    </form>
+                </div>
+                <div class="bc-footer-left-image">
+                    <img src="img/footer.png" class="bc-footer-img-el" alt="Architecture Detail">
+                </div>
+            </div>
+            
+            <div class="bc-footer-card bc-footer-right">
+                <h3 class="bc-contact-title" style="font-size: 1.4rem; margin-bottom: 20px;">Get in Touch</h3>
+                <div class="bc-socials-list">
+                    <a href="#" class="bc-social-link">
+                        <svg class="bc-social-icon" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                        WhatsApp
+                    </a>
+                    <a href="#" class="bc-social-link">
+                        <svg class="bc-social-icon" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zm0 10.162a3.999 3.999 0 110-7.998 3.999 3.999 0 010 7.998zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                        Instagram
+                    </a>
+                    <a href="#" class="bc-social-link">
+                        <svg class="bc-social-icon" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                        LinkedIn
+                    </a>
+                    <a href="#" class="bc-social-link">
+                        <svg class="bc-social-icon" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
+                        Twitter / X
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            const lenis = new Lenis({
+                duration: 1.2,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                direction: 'vertical',
+                gestureDirection: 'vertical',
+                smooth: true,
+                mouseMultiplier: 1,
+                smoothTouch: false,
+                touchMultiplier: 2,
+            });
+
+            lenis.on('scroll', ScrollTrigger.update);
+            gsap.ticker.add((time) => {
+                lenis.raf(time * 1000);
+            });
+            gsap.ticker.lagSmoothing(0);
+
+            gsap.utils.toArray('.bc-fade-scroll').forEach((elem) => {
+                gsap.to(elem, {
+                    scrollTrigger: {
+                        trigger: elem,
+                        start: "top 85%", 
+                        toggleActions: "play none none reverse"
+                    },
+                    opacity: 1,
+                    y: 0,
+                    duration: 1,
+                    ease: "power2.out"
+                });
+            });
+
+            if (window.innerWidth > 900) {
+                
+                const masterTimeline = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: ".bc-about-section",
+                        start: "top top",
+                        end: "+=350%", 
+                        pin: true,
+                        scrub: 1,
+                        anticipatePin: 1
+                    }
+                });
+
+                masterTimeline.to(".bc-img-overlay", {
+                    y: "0%",
+                    scale: 1.1,
+                    ease: "power2.inOut",
+                    duration: 2
+                });
+                
+                masterTimeline.call(() => {
+                   document.querySelector(".bc-h-scroll-section").classList.add("active");
+                }, null, 2.5);
+
+                masterTimeline.to(".bc-about-content-wrapper", {
+                    scale: 0.9,
+                    opacity: 0.5,
+                    filter: "blur(10px)",
+                    duration: 3,
+                    ease: "power2.inOut"
+                }, ">-0.5"); 
+
+                masterTimeline.to(".bc-h-scroll-section", {
+                    clipPath: "circle(150% at 50% 100%)", 
+                    duration: 3,
+                    ease: "power2.inOut"
+                }, "<"); 
+
+
+                const container = document.querySelector(".bc-h-scroll-container");
+                const scrollAmount = -(container.scrollWidth - window.innerWidth);
+                
+                masterTimeline.to(container, {
+                    x: scrollAmount,
+                    ease: "none",
+                    duration: 5 
+                });
+
+            } else {
+                gsap.set(".bc-h-scroll-section", { clipPath: "none", position: "relative" });
+            }
+
+            const textFillTrigger = document.getElementById("text-reveal-trigger");
+            if (textFillTrigger) {
+                gsap.to(".bc-fill-text", {
+                    backgroundPosition: "0% 0",
+                    ease: "none",
+                    scrollTrigger: {
+                        trigger: textFillTrigger,
+                        start: "top 70%",
+                        end: "bottom 80%",
+                        scrub: 1
+                    }
+                });
+            }
+
+            const portfolioSection = document.querySelector(".bc-portfolio-section");
+            
+            if(portfolioSection) {
+                const portTL = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: portfolioSection,
+                        start: "top 75%", 
+                        end: "top 20%",
+                        toggleActions: "play none none reverse"
+                    }
+                });
+
+                portTL.to(portfolioSection, {
+                    clipPath: "circle(150% at 50% 50%)", 
+                    duration: 1.5,
+                    ease: "power2.inOut"
+                })
+                .to(".bc-portfolio-inner", {
+                    scale: 1, 
+                    duration: 1.5,
+                    ease: "power2.out"
+                }, "<") 
+                
+                .fromTo(".bc-portfolio-header", 
+                    { y: 50, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.8, ease: "power2.out" },
+                    "-=0.8"
+                )
+                .fromTo([".bc-port-card", ".bc-minimal-card"], 
+                    { 
+                        y: 100, 
+                        opacity: 0, 
+                        clipPath: "inset(100% 0 0 0)" 
+                    },
+                    { 
+                        y: 0, 
+                        opacity: 1, 
+                        clipPath: "inset(0% 0 0 0)",
+                        stagger: 0.1, 
+                        duration: 1, 
+                        ease: "power3.out" 
+                    }, 
+                    "-=0.6"
+                );
+            }
+
+            ScrollTrigger.refresh();
+
+            let targetX = 0, targetY = 0, currentX = 0, currentY = 0, scrollY = 0;
+            const lerp = (start, end, factor) => start + (end - start) * factor;
+
+            const parallaxBg = document.querySelector('.bc-parallax-bg');
+            const heroContent = document.querySelector('.bc-hero-content');
+            const heroDesc = document.querySelector('.bc-hero-description');
+            const statsGrid = document.querySelector('.bc-stats-grid');
+
+            function rafLoop(time) {
+                scrollY = window.scrollY;
+                currentX = lerp(currentX, targetX, 0.08);
+                currentY = lerp(currentY, targetY, 0.08);
+
+                const moveX = (0.5 - currentX) * 20;
+                const moveY = (0.5 - currentY) * 20;
+
+                if (parallaxBg) {
+                    parallaxBg.style.transform = `translate3d(${moveX}px, ${moveY + (-scrollY * 0.5)}px, 0) scale(1.1)`;
+                }
+
+                if (heroContent) {
+                    const opacity = Math.max(0, 1 - (scrollY / 400));
+                    heroContent.style.opacity = opacity;
+                    heroContent.style.transform = `translate3d(0, ${-scrollY * 0.8}px, 0)`;
+                }
+                if (heroDesc) {
+                    heroDesc.style.opacity = Math.max(0, 1 - (scrollY / 400));
+                    heroDesc.style.transform = `translate3d(0, ${-scrollY * 1.2}px, 0)`;
+                }
+
+                if (statsGrid && scrollY < window.innerHeight) {
+                    statsGrid.style.transform = `translate3d(0, ${-scrollY * 0.3}px, 0)`;
+                }
+
+                requestAnimationFrame(rafLoop);
+            }
+            requestAnimationFrame(rafLoop);
+
+            document.addEventListener('mousemove', (e) => {
+                targetX = e.clientX / window.innerWidth;
+                targetY = e.clientY / window.innerHeight;
+            });
+
+            const hoverImages = document.querySelectorAll('.bc-img-container'); 
+            
+            hoverImages.forEach(container => {
+                const imgs = container.querySelectorAll('img');
+                
+                container.addEventListener('mousemove', (e) => {
+                    const rect = container.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    const xPercent = (x / rect.width - 0.5) * 2;
+                    const yPercent = (y / rect.height - 0.5) * 2;
+
+                    gsap.to(imgs, {
+                        x: xPercent * 15,
+                        y: yPercent * 15,
+                        duration: 0.5,
+                        ease: "power2.out"
+                    });
+                });
+
+                container.addEventListener('mouseleave', () => {
+                    gsap.to(imgs, {
+                        x: 0,
+                        y: 0,
+                        duration: 0.5,
+                        ease: "power2.out"
+                    });
+                });
+            });
+
+            const counters = document.querySelectorAll('.count');
+            const counterObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const counter = entry.target;
+                        const target = +counter.getAttribute('data-target');
+                        const duration = 2000; 
+                        const increment = target / (duration / 16); 
+                        let currentCount = 0;
+
+                        const updateCount = () => {
+                            if (currentCount < target) {
+                                currentCount += increment;
+                                if(currentCount > target) currentCount = target;
+                                counter.innerText = Math.ceil(currentCount).toLocaleString();
+                                requestAnimationFrame(updateCount);
+                            } else {
+                                counter.innerText = target.toLocaleString();
+                            }
+                        };
+                        updateCount();
+                        counterObserver.unobserve(counter);
+                    }
+                });
+            }, { threshold: 0.5 });
+            counters.forEach(c => counterObserver.observe(c));
+        });
+    </script>
+</body>
+</html>
