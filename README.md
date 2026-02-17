@@ -1,10 +1,15 @@
 # OCTANE Industries — Presentation Website
 
+<p align="center">
+  <a href="https://res.cloudinary.com/dsaykckz6/video/upload/v1771239833/preview-octane_iudbaj.mp4">
+    <img src="https://res.cloudinary.com/dsaykckz6/video/upload/so_0,w_1200/v1771239833/preview-octane_iudbaj.jpg" alt="OCTANE Preview"/>
+  </a>
+</p>
+
 A high-impact presentation website built for a construction & architecture studio.  
 The focus is on scroll-driven storytelling, fluid motion, and a strong visual rhythm.
 
 Live preview: https://andz-octane.netlify.app  
-Video preview: https://res.cloudinary.com/dsaykckz6/video/upload/v1771239833/preview-octane_iudbaj.mp4
 
 ---
 
